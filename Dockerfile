@@ -14,7 +14,7 @@ COPY LICENSE /LICENSE
 # Opt-in browser target. Playwright's bundled Chromium requires glibc and its
 # Debian dependency installer. Chromium runs with --no-sandbox in this project;
 # isolate this target as described in docs/privacy-threat-model.md.
-FROM python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf AS browser
+FROM python:3.14-slim@sha256:cea0e6040540fb2b965b6e7fb5ffa00871e632eef63719f0ea54bca189ce14a6 AS browser
 
 ARG APP_VERSION
 ARG VCS_REF
@@ -59,7 +59,7 @@ CMD ["python", "-m", "ai_team.entrypoint"]
 
 # Published/default runtime: musl-native, Chromium-free, and intentionally last
 # so a plain `docker build` resolves to this target too.
-FROM python:3.12-alpine@sha256:6d43704baacd1bfbe7c295d7f13079d5d8104ed33568873133f8fc69980419df AS runtime
+FROM python:3.14-alpine@sha256:26730869004e2b9c4b9ad09cab8625e81d256d1ce97e72df5520e806b1709f92 AS runtime
 
 ARG APP_VERSION
 ARG VCS_REF
