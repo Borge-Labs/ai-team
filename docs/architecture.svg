@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" role="img" aria-labelledby="title desc">
+  <title id="title">AI Team runtime architecture</title>
+  <desc id="desc">Slack sends signed HTTPS callbacks to AI Team, which routes context to configured model providers and stores state in Postgres and artifact storage. Optional GitHub and public web connectors cross separate trust boundaries.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#425466"/>
+    </marker>
+    <style>
+      .bg { fill: #f7f9fc; }
+      .zone { fill: none; stroke: #9aa9bb; stroke-width: 2; stroke-dasharray: 8 6; rx: 18; }
+      .box { fill: #fff; stroke: #425466; stroke-width: 2; rx: 12; }
+      .core { fill: #e7f0ff; stroke: #155eef; }
+      .store { fill: #eaf8ef; stroke: #16803b; }
+      .external { fill: #fff4e5; stroke: #b54708; }
+      .title { font: 700 20px system-ui, sans-serif; fill: #172b4d; }
+      .label { font: 650 16px system-ui, sans-serif; fill: #172b4d; }
+      .small { font: 13px system-ui, sans-serif; fill: #425466; }
+      .zone-label { font: 700 14px system-ui, sans-serif; fill: #596b7f; letter-spacing: .04em; }
+      .line { stroke: #425466; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .both { marker-start: url(#arrow); }
+    </style>
+  </defs>
+  <rect class="bg" width="1040" height="590" rx="18"/>
+  <text class="title" x="36" y="42">AI Team: runtime and trust boundaries</text>
+
+  <rect class="zone" x="28" y="66" width="210" height="480"/>
+  <text class="zone-label" x="48" y="94">EXTERNAL SERVICES</text>
+  <rect class="box external" x="52" y="126" width="160" height="78"/>
+  <text class="label" x="132" y="157" text-anchor="middle">Slack</text>
+  <text class="small" x="132" y="181" text-anchor="middle">signed HTTPS callbacks</text>
+  <rect class="box external" x="52" y="276" width="160" height="78"/>
+  <text class="label" x="132" y="307" text-anchor="middle">Model providers</text>
+  <text class="small" x="132" y="331" text-anchor="middle">selected working context</text>
+  <rect class="box external" x="52" y="426" width="160" height="78"/>
+  <text class="label" x="132" y="457" text-anchor="middle">GitHub / web</text>
+  <text class="small" x="132" y="481" text-anchor="middle">optional untrusted input</text>
+
+  <rect class="zone" x="274" y="66" width="438" height="480"/>
+  <text class="zone-label" x="294" y="94">AI TEAM APPLICATION</text>
+  <rect class="box core" x="310" y="126" width="184" height="86"/>
+  <text class="label" x="402" y="158" text-anchor="middle">FastAPI callbacks</text>
+  <text class="small" x="402" y="181" text-anchor="middle">signature + channel checks</text>
+  <rect class="box core" x="524" y="126" width="152" height="86"/>
+  <text class="label" x="600" y="158" text-anchor="middle">Config pack</text>
+  <text class="small" x="600" y="181" text-anchor="middle">roles, scopes, prompts</text>
+  <rect class="box core" x="376" y="276" width="236" height="100"/>
+  <text class="label" x="494" y="309" text-anchor="middle">Router + orchestrator</text>
+  <text class="small" x="494" y="334" text-anchor="middle">assemble context, select roles</text>
+  <text class="small" x="494" y="355" text-anchor="middle">tool/action policy + budget</text>
+  <rect class="box external" x="310" y="430" width="184" height="76"/>
+  <text class="label" x="402" y="460" text-anchor="middle">Browser (optional)</text>
+  <text class="small" x="402" y="483" text-anchor="middle">Chromium --no-sandbox</text>
+  <rect class="box core" x="524" y="430" width="152" height="76"/>
+  <text class="label" x="600" y="460" text-anchor="middle">Action gates</text>
+  <text class="small" x="600" y="483" text-anchor="middle">human approvals</text>
+
+  <rect class="zone" x="748" y="66" width="264" height="480"/>
+  <text class="zone-label" x="768" y="94">OPERATOR-MANAGED DATA</text>
+  <rect class="box store" x="782" y="174" width="196" height="94"/>
+  <text class="label" x="880" y="207" text-anchor="middle">Postgres + pgvector</text>
+  <text class="small" x="880" y="232" text-anchor="middle">messages, memory, repo chunks</text>
+  <text class="small" x="880" y="251" text-anchor="middle">usage, automation metadata</text>
+  <rect class="box store" x="782" y="350" width="196" height="94"/>
+  <text class="label" x="880" y="383" text-anchor="middle">Artifact storage</text>
+  <text class="small" x="880" y="408" text-anchor="middle">uploads and screenshots</text>
+  <text class="small" x="880" y="427" text-anchor="middle">local volume or GCS</text>
+
+  <path class="line both" d="M 212 165 L 310 165"/>
+  <path class="line" d="M 402 212 L 465 276"/>
+  <path class="line" d="M 550 212 L 522 276"/>
+  <path class="line both" d="M 238 315 L 376 315"/>
+  <path class="line both" d="M 612 326 L 782 221"/>
+  <path class="line both" d="M 612 350 L 782 397"/>
+  <path class="line both" d="M 212 465 L 310 468"/>
+  <path class="line" d="M 494 376 L 431 430"/>
+  <path class="line" d="M 522 376 L 580 430"/>
+</svg>

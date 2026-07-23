@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a bounded improvement or reusable extension.
+title: "[Idea]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the reusable need without confidential workspace context.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed direction
+      description: Explain expected behavior, guardrails and configuration impact.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope confirmation
+      options:
+        - label: The request contains no credentials, personal data or private workspace/repository content.
+          required: true

@@ -1,0 +1,22 @@
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Local runtime configs copied from example-config/. The built-in template stays tracked.
+config/*
+!config/default/
+!config/default/**
+
+dist/
+build/
+*.egg-info/
+tmp/
+my-config/
+*.tfstate
+*.tfstate.*

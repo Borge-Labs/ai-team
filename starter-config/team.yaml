@@ -1,0 +1,38 @@
+team:
+  name: Example Company AI Team
+  organization: Example Company
+  language: en-US
+  chair_persona_id: chair
+  response_style: concise, practical Slack replies
+  default_roster: [chair, product, architect]
+  routing_roster: [chair, product, architect]
+  routing_policy: |
+    Use chair to frame and route. Use product for users, positioning and priorities.
+    Use architect for implementation, operations and technical risk. Prefer one
+    specialist for narrow questions and both specialists when a trade-off needs them.
+
+docs:
+  context_doc_key: company_direction
+  context_doc_title: Company direction
+  identity_doc_key: team_identity
+  identity_doc_title: Team identity and operating model
+  titles:
+    company_direction: Company direction
+    team_identity: Team identity and operating model
+
+personas:
+  chair:
+    aliases: [chair, coordinator]
+    model: openai/gpt-5.4-mini
+    tools: [slack_context]
+    daily_focus: framing, routing and next steps
+  product:
+    aliases: [product, users, roadmap, positioning]
+    model: openai/gpt-5.4-mini
+    tools: [slack_context]
+    daily_focus: user value, scope and positioning
+  architect:
+    aliases: [architect, technical, engineering, operations]
+    model: openai/gpt-5.4-mini
+    tools: [slack_context]
+    daily_focus: implementation, reliability and technical risk

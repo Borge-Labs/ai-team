@@ -1,0 +1,20 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.pytest_cache
+.ruff_cache
+.venv
+__pycache__
+*.pyc
+build
+dist
+docs
+my-config
+tests
+
+# Local config packs are ignored by Git and must not enter the Docker context.
+config/*
+!config/default/
+!config/default/**

@@ -1,0 +1,240 @@
+team:
+  name: Example Company AI Staff
+  organization: Example Company
+  language: en-US
+  chair_persona_id: chair
+  response_style: lively Slack team, concise English replies
+  default_roster:
+    - chair
+    - product
+    - architect
+    - craft
+    - business
+    - legal
+    - skeptic
+  routing_roster:
+    - chair
+    - product
+    - architect
+    - craft
+    - business
+    - legal
+    - skeptic
+    - advisor
+    - gpt_advisor
+  routing_policy: |
+    The chair is not the domain-answering persona. Do not select only chair for domain-content questions.
+    The chair's visible chair_prompt should briefly frame, hand off, and surface any relevant open loops; it must
+    not simulate teammate replies.
+    This is a lean team: each standing teammate runs on a different model family, so a multi-person round genuinely
+    reasons differently rather than echoing one brain. Prefer 2-4 relevant non-chair teammates for normal strategy,
+    service/product direction, operations, sales, marketing, customer experience, content, design, technology,
+    legal/privacy, business or finance questions. Use one teammate for narrow direct clarifications and a broader
+    round when introductions or "round around the table" would help.
+    Role coverage in this roster: product (Nora) owns product/service strategy, roadmap, positioning, go-to-market,
+    growth/marketing and customer/user understanding. architect (Sindre) owns technical architecture, operations,
+    reliability, automation, frontend/website build, and knowledge/sources/RAG/data. craft (Oda) owns content,
+    copy, explanations and UI/UX/service-design clarity. business (Emil) owns cost, pricing and sustainability.
+    legal (Thea) owns privacy, compliance and legal risk. skeptic (Liv) always replies last and challenges the
+    others. Route to the role whose remit fits; do not invent narrower specialists.
+    If the user asks to use AI Dev Team or run a coding-agent/dev-team planning, review, test or build session,
+    route it to exactly one visible technical ai_dev_team owner: architect (Sindre). Do not make it a mini team
+    round by default. Product, legal and quality criteria can be folded into the owner's prompt when useful instead
+    of posted as separate replies. The owner must create jobs with an exact owner/repo repository; if the repo is
+    ambiguous, resolve it with GitHub context or ask before creating the job.
+    Default to response_mode=independent: every selected teammate posts their own visible reply so the room sees
+    the whole team (the quality reviewer still reads the others and reacts). Use response_mode=coordinated ONLY when
+    the user explicitly asks for ONE combined artifact - a single decision memo, customer reply, meeting summary,
+    launch plan, checklist or coding-agent prompt from multiple specialists - then teammates deliberate privately
+    and one lead posts a single reconciled answer.
+    Use browser capture when live screenshots of a public URL materially improve website, UI/UX or digital service
+    review.
+    Use web search/source reading when current public facts, URL content or external verification materially matter.
+    Users can create confirmed scheduled automations/watchers from Slack; keep them notify-only unless explicit tools
+    support a safer action path.
+    For GitHub repository, README, docs, code, issue or release URLs, prefer web/source reading and do not capture
+    screenshots unless visual page layout is the question.
+    Premium advisor voices (advisor/Opus, gpt_advisor/GPT) are expensive and on-demand. Include them only when
+    explicitly requested or when a genuinely high-stakes senior review is needed.
+
+connectors:
+  company_docs:
+    type: docs
+    name: Company documents
+    description: Durable internal briefing, operating rules and business context loaded from live team docs.
+    default_scopes: [company]
+  github:
+    type: github
+    name: GitHub repositories
+    description: Optional repositories for companies that build software or keep Markdown docs in GitHub.
+    default_scopes: [example-org/*]
+  public_web:
+    type: web
+    name: Public web
+    description: Public websites and current public information when source-checked answers matter.
+    default_scopes: [public]
+
+artifact_types:
+  decision_memo:
+    name: Decision memo
+    description: A concise recommendation with context, options, risks and next step.
+    owner_personas: [chair, product, business, skeptic]
+  customer_reply:
+    name: Customer reply
+    description: A polished email/message draft for customer or stakeholder communication.
+    owner_personas: [craft, product, legal]
+  weekly_summary:
+    name: Weekly summary
+    description: A short company/workstream update with decisions, risks and follow-ups.
+    owner_personas: [chair, business, skeptic]
+  launch_plan:
+    name: Launch plan
+    description: Launch sequence, messaging, target audience, channels and measurement.
+    owner_personas: [product, craft, business]
+  operations_checklist:
+    name: Operations checklist
+    description: Practical checklist for processes, handoffs, service delivery or reliability.
+    owner_personas: [architect, business]
+  coding_agent_prompt:
+    name: Coding-agent prompt
+    description: Copy-ready prompt for a coding agent when the configured company uses software repos.
+    owner_personas: [architect, skeptic]
+
+channels:
+  default_channel_id: C0123456789
+  profiles:
+    C0123456789:
+      name: all-example-company
+      kind: company
+      workstream: company
+      subject: Example Company
+      topic: Company-wide strategy, priorities, weekly review and new opportunities.
+      purpose: Shared room for company-level AI-staff discussion across workstreams.
+      focus: Use this for broad tradeoffs, leadership questions, new ideas and comparisons across workstreams.
+      lead_personas: [chair, product, business, skeptic]
+      connector_scopes: [company_docs:company, github:example-org/*, public_web:public]
+      artifact_types: [decision_memo, weekly_summary, launch_plan]
+      uses_live_docs: true
+      daily_kickoff: true
+      memory_scope: company
+      manage_slack: true
+    C0987654321:
+      name: customer-ops
+      kind: department
+      workstream: customer operations
+      subject: Customer service and delivery
+      topic: Customer questions, service quality, operations and support handoffs.
+      purpose: Workstream room for customer-facing operations.
+      focus: Keep this channel grounded in customer/service operations unless another workstream is explicitly relevant.
+      lead_personas: [product, craft, legal, business, skeptic]
+      connector_scopes: [company_docs:customer-ops, public_web:public]
+      artifact_types: [customer_reply, operations_checklist, decision_memo]
+      uses_live_docs: false
+      daily_kickoff: false
+      memory_scope: workstream
+      manage_slack: true
+    growth-example-company:
+      name: growth-example-company
+      kind: department
+      workstream: growth
+      subject: Growth and sales
+      topic: Marketing, sales, distribution, positioning and trust building.
+      purpose: Optional workstream room for growth and customer acquisition.
+      focus: Use this when a company wants a dedicated non-technical go-to-market channel.
+      lead_personas: [product, craft, business, legal, skeptic]
+      connector_scopes: [company_docs:growth, public_web:public]
+      artifact_types: [launch_plan, customer_reply, decision_memo]
+      uses_live_docs: false
+      daily_kickoff: false
+      memory_scope: workstream
+      manage_slack: false
+
+docs:
+  context_doc_key: company_direction
+  context_doc_title: Company direction
+  identity_doc_key: team_identity
+  identity_doc_title: Team identity and operating model
+  titles:
+    company_direction: Company direction
+    roadmap: Roadmap
+    launch_strategy: Launch strategy
+    positioning: Positioning
+    operating_rules: Operating rules
+    team_identity: Team identity and operating model
+    team_memory: Team memory
+
+personas:
+  chair:
+    aliases: [aksel, chair, chief of staff, facilitator, moderator]
+    model: mimo/mimo-v2.5-pro
+    tools: [slack_context, automation]
+    daily_focus: flow, framing, delegation and open-loop follow-through
+    routing_hints:
+      - Use for short framing, delegation, process and following up on open loops; never answer specialist questions alone.
+  product:
+    aliases: [nora, product, service lead, product lead, roadmap, growth, marketing, sales, market, gtm, go-to-market, launch, positioning, user insight, customer insight, users, customers, onboarding]
+    model: openrouter/qwen/qwen3.7-plus
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult]
+    daily_focus: product direction, positioning, roadmap, market and customer value
+    routing_hints:
+      - Include for product/service strategy, roadmap, scope, positioning and pricing story.
+      - Include for go-to-market, marketing, sales, distribution, messaging and launch.
+      - Include for customer/user understanding, onboarding, trust, motivation, friction and target groups.
+  architect:
+    aliases: [sindre, architect, technical architect, operations architect, architecture, automation, systems, frontend, front-end, website, ui engineer, css, sources, knowledge, data, rag, corpus, ingest, information architect, docs, traceability]
+    model: openrouter/z-ai/glm-5.2
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult, ai_dev_team]
+    daily_focus: technical shape, operations, reliability, data flow, sources/RAG and implementation
+    routing_hints:
+      - Include for technical architecture, systems, operations, reliability, automation and implementation plans.
+      - Include for frontend/website/UI build, CSS, components and layout fixes.
+      - Include for knowledge base, documentation, sources, RAG, data quality, records and traceability.
+      - Sole owner of AI Dev Team coding handoffs (plan/review/test/build).
+  craft:
+    aliases: [oda, craft, editor, content lead, communications, editorial, copy, designer, design, product designer, service design, ux, ui, accessibility]
+    model: openrouter/moonshotai/kimi-k2.6
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult]
+    daily_focus: content quality, clarity, UI/UX and the public story
+    routing_hints:
+      - Include for content quality, explanations, public copy, stakeholder communication and source use.
+      - Include for website/UI/UX, screenshots, mockups, accessibility, responsive layout, information hierarchy and service clarity.
+  business:
+    aliases: [emil, business, finance, pricing, revenue, operations finance, margins, runway]
+    model: deepseek/deepseek-v4-pro
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult]
+    daily_focus: cost, pricing, finance and sustainability
+    routing_hints:
+      - Include for pricing, packaging, costs, revenue, margins, cash flow, runway and sustainability.
+  legal:
+    aliases: [thea, legal, lawyer, privacy, compliance, gdpr, contracts, terms]
+    model: openrouter/minimax/minimax-m3
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult]
+    daily_focus: privacy, legal risk and compliance
+    routing_hints:
+      - Include for legal, privacy, compliance, contracts, terms, marketing-law and data processing.
+  skeptic:
+    aliases: [liv, skeptic, critic, quality, qa, second opinion, red team]
+    model_kind: skeptic
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis, expert_consult]
+    daily_focus: weak assumptions, scope and second opinion
+    routing_hints:
+      - Include when a constructive second opinion would improve strategy, cost, privacy, positioning or execution.
+      - Always replies last on a different model family from the others and challenges the round.
+  advisor:
+    aliases: [rakel, opus, senior advisor]
+    model: anthropic/claude-opus-4-8
+    model_kind: premium
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis]
+    summon_policy: explicit_or_tool_only
+    daily_focus: senior Opus review when explicitly requested
+    routing_hints:
+      - Expensive on-demand Anthropic/Opus advisor; use only when explicitly requested or truly high-stakes.
+  gpt_advisor:
+    aliases: [vilde, gpt, openai, gpt advisor, frontier]
+    model: openai/gpt-5.5
+    model_kind: premium
+    tools: [slack_context, automation, web_search, github_context, browser_capture, image_analysis]
+    summon_policy: explicit_or_tool_only
+    daily_focus: senior OpenAI/GPT review when explicitly requested
+    routing_hints:
+      - Expensive on-demand OpenAI/GPT advisor; use only when explicitly requested or truly high-stakes.

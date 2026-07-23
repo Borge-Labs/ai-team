@@ -1,0 +1,14 @@
+# Use with docker-compose.yml when DATABASE_URL points to operator-managed
+# Postgres+pgvector. The bundled postgres service is left behind a disabled
+# profile and removed from the app's startup dependencies.
+
+services:
+  postgres:
+    profiles: [bundled-database]
+
+  ai-team:
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to external Postgres+pgvector}
+    depends_on: !override
+      artifact-init:
+        condition: service_completed_successfully

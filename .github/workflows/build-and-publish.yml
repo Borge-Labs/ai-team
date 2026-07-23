@@ -1,0 +1,79 @@
+name: Build and publish
+
+on:
+  push:
+    tags: ["v*-research"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag and derive versioned container tag
+        id: release
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-research$ ]]; then
+            echo "Expected an exact vX.Y.Z-research source tag; got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          if [[ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" != "tag" ]]; then
+            echo "Release source tag must be annotated, not lightweight" >&2
+            exit 1
+          fi
+          release_commit="$(git rev-list -n 1 "refs/tags/$GITHUB_REF_NAME")"
+          if ! git merge-base --is-ancestor "$release_commit" refs/remotes/origin/main; then
+            echo "Release commit $release_commit is not on origin/main" >&2
+            exit 1
+          fi
+          container_tag="${GITHUB_REF_NAME#v}"
+          echo "container_tag=$container_tag" >> "$GITHUB_OUTPUT"
+          echo "release_commit=$release_commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements*.txt
+            requirements*.lock
+      - run: |
+          python -m pip install pip==26.1.2
+          python -m pip install --require-hashes -r requirements-dev.lock
+          python -m pip install --no-deps --no-build-isolation -e .
+      - run: python -m pytest -q
+      - run: ruff check .
+      - run: python scripts/precommit_scan.py --all
+      - run: |
+          pip-audit -r requirements.lock
+          pip-audit -r requirements-dev.lock
+          pip-audit -r requirements-browser.lock
+      - uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+      - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: .
+          target: runtime
+          push: true
+          provenance: mode=max
+          sbom: true
+          build-args: |
+            APP_VERSION=${{ steps.release.outputs.container_tag }}
+            VCS_REF=${{ steps.release.outputs.release_commit }}
+          tags: |
+            ghcr.io/borge-labs/ai-team:${{ steps.release.outputs.container_tag }}
+            ghcr.io/borge-labs/ai-team:${{ steps.release.outputs.release_commit }}

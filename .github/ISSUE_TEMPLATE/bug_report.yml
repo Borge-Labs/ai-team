@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem using synthetic, redacted data.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a best-effort research project. Remove workspace content, tokens, private repository data and personal data before submitting.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Research tag, commit, or immutable image digest.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include expected behavior and a minimal synthetic reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification already run
+      description: Commands, relevant redacted logs, and deployment shape.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data-safety confirmation
+      options:
+        - label: I removed credentials, personal data, Slack content and private repository data.
+          required: true
+        - label: This is not a security vulnerability; I will use private vulnerability reporting for those.
+          required: true
