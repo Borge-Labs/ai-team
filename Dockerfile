@@ -59,7 +59,7 @@ CMD ["python", "-m", "ai_team.entrypoint"]
 
 # Published/default runtime: musl-native, Chromium-free, and intentionally last
 # so a plain `docker build` resolves to this target too.
-FROM python:3.12-alpine@sha256:6d43704baacd1bfbe7c295d7f13079d5d8104ed33568873133f8fc69980419df AS runtime
+FROM python:3.13-alpine@sha256:399babc8b49529dabfd9c922f2b5eea81d611e4512e3ed250d75bd2e7683f4b0 AS runtime
 
 ARG APP_VERSION
 ARG VCS_REF
