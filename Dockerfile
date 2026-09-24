@@ -14,7 +14,7 @@ COPY LICENSE /LICENSE
 # Opt-in browser target. Playwright's bundled Chromium requires glibc and its
 # Debian dependency installer. Chromium runs with --no-sandbox in this project;
 # isolate this target as described in docs/privacy-threat-model.md.
-FROM python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf AS browser
+FROM python:3.14-slim@sha256:caaf356f40667c496d405780745b9ac25771c189a51dfcc42430d531ea09f8a2 AS browser
 
 ARG APP_VERSION
 ARG VCS_REF
